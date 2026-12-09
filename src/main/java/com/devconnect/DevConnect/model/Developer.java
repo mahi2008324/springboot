@@ -59,7 +59,7 @@ public class Developer {
     private String githubInURL;
     private Double yearsOfExperience;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
@@ -134,14 +134,19 @@ public class Developer {
         return skills;
     }
 
-    // Is this method safe?
+    /**
+     * Replaces the skill list. The managed collection instance is reused
+     * (cleared and refilled) so Hibernate tracks the change correctly.
+     * A null argument clears all skills.
+     */
     public void setSkills(List<String> skills) {
         if (this.skills == null) {
             this.skills = new ArrayList<>();
         }
-
-        this.skills.addAll(skills);
-
+        this.skills.clear();
+        if (skills != null) {
+            this.skills.addAll(skills);
+        }
     }
 
     public void addSkill(String skill) {
@@ -153,10 +158,12 @@ public class Developer {
 
     public void addSkills(List<String> skills) {
         if (skills == null) {
-            this.skills = skills;
-        } else {
-            this.skills.addAll(skills);
+            return;
         }
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        }
+        this.skills.addAll(skills);
     }
 
     public String getLinkedInURL() {

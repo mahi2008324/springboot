@@ -1,25 +1,30 @@
 package com.devconnect.DevConnect.service;
 
-import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.dto.developer.DeveloperPatchRequest;
+import com.devconnect.DevConnect.dto.developer.DeveloperRequest;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
 
 import java.util.List;
-import java.util.Map;
 
+/**
+ * Developer use cases. Works only with DTOs at its boundary.
+ * Missing records -> ResourceNotFoundException (404),
+ * uniqueness violations -> DuplicateResourceException (409),
+ * missing/blank required input -> InvalidRequestException (400).
+ */
 public interface DeveloperService {
 
-    /*
-    Returns all the developers present in the Developer Store
-     */
-    public List<Developer> getAllDevelopers();
+    /** Returns all developers, ordered by ID. Empty list if there are none. */
+    List<DeveloperResponse> getAllDevelopers();
 
-    public Developer getDeveloperByID(Long developerId);
+    DeveloperResponse getDeveloperByID(Long developerId);
 
-    public List<Developer> getDevelopersBySkill(String skill);
+    /** Developers having the given skill (case-insensitive). Empty list if none match. */
+    List<DeveloperResponse> getDevelopersBySkill(String skill);
 
-    public Developer addDeveloper(Developer newDeveloper);
+    DeveloperResponse addDeveloper(DeveloperRequest request);
 
-    public Developer replaceDeveloper(Long developerId, Developer newDeveloper);
+    DeveloperResponse replaceDeveloper(Long developerId, DeveloperRequest request);
 
-    public Developer updateDeveloper(Long developerId, Map<String, Object> updatedValues);
-
+    DeveloperResponse updateDeveloper(Long developerId, DeveloperPatchRequest patch);
 }
